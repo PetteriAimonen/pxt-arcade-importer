@@ -67,6 +67,12 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
                         close.click();
                     }
 
+                    if (!document.querySelector('.assets-menuitem[role="button"]'))
+                    {
+                        alert("Make sure MakeCode editor is open!");
+                        return;
+                    }
+
                     await clickElement('.assets-menuitem[role="button"]'); // Open Assets tab
                     await clickElement('#assetEditor .create-new[role="button"]'); // Create new asset
 
@@ -123,6 +129,13 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
                     }
 
                     const editorBox = document.querySelector(".image-editor");
+
+                    if (!editorBox)
+                    {
+                        alert("Make sure image editor is open!");
+                        return;
+                    }
+
                     const pastedata = new DataTransfer();
                     pastedata.setData("text/plain", frames[i]);
                     editorBox.dispatchEvent(
