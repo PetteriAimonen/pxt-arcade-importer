@@ -10,7 +10,7 @@ async function clickElement(elementSelector) {
     
 }
 
-async function createNewAsset(tab, name, type, width, height, frames) {
+async function importIntoEditor(tab, createAsset, name, type, width, height, frames) {
     document.getElementById('import-fallback-textbox').value = frames[0];
 
     if (!tab) {
@@ -24,8 +24,8 @@ async function createNewAsset(tab, name, type, width, height, frames) {
     
     await browser.scripting.executeScript({
         target: { tabId: tab.id },
-        args: [name, type, width, height, frames],
-        func: async (name, type, width, height, frames) => {
+        args: [createAsset, name, type, width, height, frames],
+        func: async (createAsset, name, type, width, height, frames) => {
             async function smallDelay()
             {
                 await new Promise(resolve => setTimeout(resolve, 100));
@@ -57,59 +57,62 @@ async function createNewAsset(tab, name, type, width, height, frames) {
             }
 
             try {
-                var close = document.querySelector('.image-editor-close-button');
-                if (close)
+                if (createAsset)
                 {
-                    close.focus();
-                    close.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, view: window }));
-                    close.click();
-                }
+                    var close = document.querySelector('.image-editor-close-button');
+                    if (close)
+                    {
+                        close.focus();
+                        close.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, view: window }));
+                        close.click();
+                    }
 
-                await clickElement('.assets-menuitem[role="button"]'); // Open Assets tab
-                await clickElement('#assetEditor .create-new[role="button"]'); // Create new asset
+                    await clickElement('.assets-menuitem[role="button"]'); // Open Assets tab
+                    await clickElement('#assetEditor .create-new[role="button"]'); // Create new asset
 
-                // Set asset type
-                if (type == 'tile')
-                {
-                    await clickElement('.asset-editor-create-dialog .asset-editor-create-button .icon.clone');
-                }
-                else if (type == 'anim')
-                {
-                    await clickElement('.asset-editor-create-dialog .asset-editor-create-button .icon.video');
-                }
-                else
-                {
-                    await clickElement('.asset-editor-create-dialog .asset-editor-create-button .icon.picture');
-                }
+                    // Set asset type
+                    if (type == 'tile')
+                    {
+                        await clickElement('.asset-editor-create-dialog .asset-editor-create-button .icon.clone');
+                    }
+                    else if (type == 'anim')
+                    {
+                        await clickElement('.asset-editor-create-dialog .asset-editor-create-button .icon.video');
+                    }
+                    else
+                    {
+                        await clickElement('.asset-editor-create-dialog .asset-editor-create-button .icon.picture');
+                    }
 
-                if (type != 'tile')
-                {
-                    // Set image resolution
-                    var widthBox = await waitForElement(".image-editor-resize .image-editor-input");
-                    var heightBox = await waitForElement(".image-editor-resize .image-editor-input ~ .image-editor-input");
-                    widthBox.focus();
-                    widthBox.value = width;
-                    widthBox.dispatchEvent(new Event("input", { bubbles: true }));
-                    widthBox.dispatchEvent(new Event("change", { bubbles: true }));
-                    widthBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                    if (type != 'tile')
+                    {
+                        // Set image resolution
+                        var widthBox = await waitForElement(".image-editor-resize .image-editor-input");
+                        var heightBox = await waitForElement(".image-editor-resize .image-editor-input ~ .image-editor-input");
+                        widthBox.focus();
+                        widthBox.value = width;
+                        widthBox.dispatchEvent(new Event("input", { bubbles: true }));
+                        widthBox.dispatchEvent(new Event("change", { bubbles: true }));
+                        widthBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                        await smallDelay();
+
+                        heightBox.focus();
+                        heightBox.value = height;
+                        heightBox.dispatchEvent(new Event("input", { bubbles: true }));
+                        heightBox.dispatchEvent(new Event("change", { bubbles: true }));
+                        heightBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                        await smallDelay();
+                    }
+
+                    // Set asset name
+                    var nameBox = await waitForElement('.image-editor-change-name .image-editor-input');
+                    nameBox.focus();
+                    nameBox.value = name;
+                    nameBox.dispatchEvent(new Event("change", { bubbles: true }));
+                    nameBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+
                     await smallDelay();
-
-                    heightBox.focus();
-                    heightBox.value = height;
-                    heightBox.dispatchEvent(new Event("input", { bubbles: true }));
-                    heightBox.dispatchEvent(new Event("change", { bubbles: true }));
-                    heightBox.dispatchEvent(new Event("focusout", { bubbles: true }));
-                    await smallDelay();
                 }
-
-                // Set asset name
-                var nameBox = await waitForElement('.image-editor-change-name .image-editor-input');
-                nameBox.focus();
-                nameBox.value = name;
-                nameBox.dispatchEvent(new Event("change", { bubbles: true }));
-                nameBox.dispatchEvent(new Event("focusout", { bubbles: true }));
-
-                await smallDelay();
 
                 // Paste graphics
                 for (let i = 0; i < frames.length; i++)
@@ -133,8 +136,11 @@ async function createNewAsset(tab, name, type, width, height, frames) {
                     await smallDelay();
                 }
 
-                // All done
-                await clickElement('.image-editor-confirm');
+                if (createAsset)
+                {
+                    // All done
+                    await clickElement('.image-editor-confirm');
+                }
             } catch (e) {
                 alert(e);
             }
@@ -163,12 +169,27 @@ async function getTabAccess()
     }
 }
 
-async function importWholeImage()
+async function importWholeImage(createAsset)
 {
     const tab = await getTabAccess();
     const name = document.getElementById('import-name').value;
     const enc = images.encodeImagePart(currentImage, 0, 0, currentImage.width, currentImage.height);
-    await createNewAsset(tab, name, "img", currentImage.width, currentImage.height, [enc]);
+    await importIntoEditor(tab, createAsset, name, "img", currentImage.width, currentImage.height, [enc]);
+}
+
+async function importCroppedImage(createAsset)
+{
+    const tab = await getTabAccess();
+    const name = document.getElementById('import-name').value;
+    const croppreview = document.getElementById('import-crop-preview-img');
+
+    const x0 = Math.floor((-parseInt(croppreview.style.backgroundPositionX) || 0) / 2);
+    const y0 = Math.floor((-parseInt(croppreview.style.backgroundPositionY) || 0) / 2);
+    const w = (parseInt(croppreview.clientWidth) || 0) / 2;
+    const h = (parseInt(croppreview.clientHeight) || 0) / 2;
+
+    const enc = images.encodeImagePart(currentImage, x0, y0, w, h);
+    await importIntoEditor(tab, createAsset, name, "img", w, h, [enc]);
 }
 
 async function importSingleTile(x0, y0)
@@ -176,7 +197,7 @@ async function importSingleTile(x0, y0)
     const tab = await getTabAccess();
     const name = document.getElementById('import-name').value + `-${x0/16}-${y0/16}`;
     const enc = images.encodeImagePart(currentImage, x0, y0, 16, 16);
-    await createNewAsset(tab, name, "tile", 16, 16, [enc]);
+    await importIntoEditor(tab, true, name, "tile", 16, 16, [enc]);
 }
 
 async function importAnimation(x0, y0, w, h, stepx, stepy, count)
@@ -190,7 +211,7 @@ async function importAnimation(x0, y0, w, h, stepx, stepy, count)
         frames.push(data);
     }
     const name = document.getElementById('import-name').value;
-    await createNewAsset(tab, name, "anim", w, h, frames);
+    await importIntoEditor(tab, true, name, "anim", w, h, frames);
 }
 
 async function loadNewImage(url)
@@ -200,15 +221,22 @@ async function loadNewImage(url)
     // Image pixel data
     currentImage = await images.parseImageAsync(currentImageUrl);
 
-    // Single image preview
-    const preview_single = document.getElementById('import-single-preview-img');
-    preview_single.src = currentImageUrl;
-    const preview_resolution = document.getElementById('import-single-resolution');
+    // Whole image preview
+    const preview_whole = document.getElementById('import-whole-preview-img');
+    preview_whole.src = currentImageUrl;
+    const preview_resolution = document.getElementById('import-whole-resolution');
     preview_resolution.innerText = "(" + currentImage.width + "x" + currentImage.height + ")";
 
+    // Cropped image preview
+    const preview_crop = document.getElementById('import-crop-preview-img');
+    preview_crop.style.backgroundImage = "url('" + currentImageUrl + "')";
+    preview_crop.style.backgroundSize = `${currentImage.width*2}px ${currentImage.height*2}px`;
+    preview_crop.style.maxWidth = `${currentImage.width*2}px`;
+    preview_crop.style.maxHeight =`${currentImage.height*2}px`;
+
     // Split to 16x16 tiles
-    document.querySelectorAll('.import-tiles-preview-img').forEach(
-        element => {element.remove();       
+    document.querySelectorAll('.import-tiles-preview-img, #import-tiles-preview br').forEach(
+        element => {element.remove();
     });
     const tileContainer = document.getElementById('import-tiles-preview');
     currentTiles = [];
@@ -237,6 +265,8 @@ async function loadNewImage(url)
 
             tileContainer.appendChild(img);
         }
+
+        tileContainer.appendChild(document.createElement('br'));
     }
 
     // Animation preview
@@ -302,11 +332,13 @@ async function importFile(file)
     return loadNewImage(URL.createObjectURL(file));
 }
 
+// Open image file by form control
 document.getElementById('import-file').addEventListener('change', async () => {
     const file = document.getElementById('import-file').files?.[0];
     return importFile(file);
 });
 
+// Paste of image files
 document.getElementById('import-paste').addEventListener('paste', async () => {
     const items = event.clipboardData?.items;
     if (!items) return;
@@ -323,6 +355,7 @@ document.getElementById('import-paste').addEventListener('paste', async () => {
     }
 });
 
+// Drag-drop of image files
 const dropZone = document.getElementById('importer-main');
 dropZone.addEventListener("dragover", (event) => {
     event.preventDefault();
@@ -352,11 +385,61 @@ dropZone.addEventListener("drop", (event) => {
     }
 });
 
+// Dragging of crop window
+const croppreview = document.getElementById('import-crop-preview-img');
+var previousDragEvent = null;
 
-document.getElementById('import-button').addEventListener('click', async () => {
-    importWholeImage();
+croppreview.addEventListener('mousedown', (e) => {
+    // Discard drags in the resize handle
+    const area = croppreview.getBoundingClientRect();
+    if (area.right - e.clientX >= 20 || area.bottom - e.clientY >= 20)
+    {
+        previousDragEvent = e;
+        e.preventDefault();
+    }
 });
 
+croppreview.addEventListener('mousemove', (e) => {
+    if (e.buttons && previousDragEvent)
+    {
+        const deltaX = e.clientX - previousDragEvent.clientX;
+        const deltaY = e.clientY - previousDragEvent.clientY;
+        const x0 = (-parseInt(croppreview.style.backgroundPositionX) || 0);
+        const y0 = (-parseInt(croppreview.style.backgroundPositionY) || 0);
+        croppreview.style.backgroundPositionX = -Math.min(currentImage.width*2, Math.max(0, x0 - deltaX)) + 'px';
+        croppreview.style.backgroundPositionY = -Math.min(currentImage.height*2, Math.max(0, y0 - deltaY)) + 'px';
+        previousDragEvent = e;
+        e.preventDefault();
+    }
+});
+
+croppreview.addEventListener('mouseup', (e) => {
+    previousDragEvent = null;
+});
+
+const resizeObserver = new ResizeObserver(() => {
+    previousDragEvent = null;
+});
+resizeObserver.observe(croppreview);
+
+// Import action buttons
+document.getElementById('import-whole-button').addEventListener('click', async () => {
+    importWholeImage(true);
+});
+
+document.getElementById('paste-whole-button').addEventListener('click', async () => {
+    importWholeImage(false);
+});
+
+document.getElementById('import-crop-button').addEventListener('click', async () => {
+    importCroppedImage(true);
+});
+
+document.getElementById('paste-crop-button').addEventListener('click', async () => {
+    importCroppedImage(false);
+});
+
+// Select copyable text when focused
 document.getElementById('import-fallback-textbox').addEventListener('click', () => {
     document.getElementById('import-fallback-textbox').select();
 });

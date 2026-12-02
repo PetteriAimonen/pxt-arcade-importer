@@ -1,12 +1,22 @@
 <html>
     <head>
         <style>
-            #importer-main #import-single-preview
+            #importer-main #import-whole-preview
             {
                 display: none;
             }
 
-            #importer-main:has(#import-single:checked) #import-single-preview
+            #importer-main:has(#import-whole:checked) #import-whole-preview
+            {
+                display: block;
+            }
+
+            #importer-main #import-crop-preview
+            {
+                display: none;
+            }
+
+            #importer-main:has(#import-crop:checked) #import-crop-preview
             {
                 display: block;
             }
@@ -31,12 +41,26 @@
                 display: block;
             }
 
-            #import-single-preview-img
+            #import-whole-preview-img
             {
                 min-height: 64px; 
                 max-height:256px; 
                 image-rendering: pixelated;
                 border: 1px solid black;
+            }
+
+            #import-crop-preview-img
+            {
+                image-rendering: pixelated;
+                border: 1px solid black;
+                resize: both;
+                min-width: 16px;
+                min-height: 16px;
+                width: 64px;
+                height: 64px;
+                overflow: hidden;
+                background-position: 0px 0px;
+                background-repeat: no-repeat;
             }
 
             .import-tiles-preview-img
@@ -78,6 +102,11 @@
                 background-color: #99F;
             }
 
+            button
+            {
+                margin: 5px;
+            }
+
         </style>
     </head>
     <body>
@@ -97,10 +126,12 @@
 
             <p>
             Import mode:<br/>
-            <input type="radio" id="import-single" name="import-mode" value="import-single" checked="1" />
-            <label for="import-single">Single image
-                <span id="import-single-resolution"></span>
+            <input type="radio" id="import-whole" name="import-mode" value="import-whole" checked="1" />
+            <label for="import-whole">Whole image
+                <span id="import-whole-resolution"></span>
             </label><br/>
+            <input type="radio" id="import-crop" name="import-mode" value="import-crop" />
+            <label for="import-crop">Custom crop</label><br/>
             <input type="radio" id="import-tile16x16" name="import-mode" value="import-tile16x16" />
             <label for="import-tile16x16">Tiles (16x16)</label><br/>
             <input type="radio" id="import-anim16x16" name="import-mode" value="import-anim16x16" />
@@ -110,10 +141,22 @@
             </p>
 
             <div id="import-preview-container">
-                <div id="import-single-preview">
-                    <img id="import-single-preview-img" src="" />
+                <div id="import-whole-preview">
+                    <img id="import-whole-preview-img" src="" />
                     <br/>
-                    <button id="import-button">Import whole image</button>
+                    <button id="import-whole-button">Import as new asset</button>
+                    <br/>
+                    <button id="paste-whole-button">Paste into editor</button>
+                </div>
+
+                <div id="import-crop-preview">
+                    <p>Drag to select area for import:</p>
+                    <div id="import-crop-preview-img">
+                    </div>
+                    <br/>
+                    <button id="import-crop-button">Import as new asset</button>
+                    <br/>
+                    <button id="paste-crop-button">Paste into editor</button>
                 </div>
 
                 <div id="import-tiles-preview">
