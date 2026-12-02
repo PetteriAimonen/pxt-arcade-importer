@@ -1,0 +1,141 @@
+<html>
+    <head>
+        <style>
+            #importer-main #import-single-preview
+            {
+                display: none;
+            }
+
+            #importer-main:has(#import-single:checked) #import-single-preview
+            {
+                display: block;
+            }
+
+            #importer-main #import-tiles-preview
+            {
+                display: none;
+            }
+
+            #importer-main:has(#import-tile16x16:checked) #import-tiles-preview
+            {
+                display: block;
+            }
+
+            #importer-main #import-anim-preview
+            {
+                display: none;
+            }
+
+            #importer-main:has(#import-anim16x16:checked) #import-anim-preview
+            {
+                display: block;
+            }
+
+            #import-single-preview-img
+            {
+                min-height: 64px; 
+                max-height:256px; 
+                image-rendering: pixelated;
+                border: 1px solid black;
+            }
+
+            .import-tiles-preview-img
+            {
+                display: inline-block;
+                width: 32px;
+                height: 32px;
+                image-rendering: pixelated;
+                object-fit: cover;
+                border: 1px solid black;
+                margin: 1px;
+                cursor: pointer;
+            }
+
+            .import-tiles-preview-img:hover
+            {
+                background-color: #66F;
+            }
+
+            .import-tiles-preview-img.imported
+            {
+                opacity: 50%;
+                border: 1px solid gray;
+            }
+
+            #import-paste
+            {
+                width: 4em;
+                border: 1px solid black;
+            }
+
+            #import-paste:focus
+            {
+                background-color: #ddf;
+            }
+
+            .is-dragover
+            {
+                background-color: #99F;
+            }
+
+        </style>
+    </head>
+    <body>
+        <div id="importer-main">
+            <h1>Import graphics to MakeCode</h1>
+            <p>
+                Select .png file to import:
+                <input id="import-file" type="file" accept="image/png" />
+            </p>
+
+            <p>
+                You can also paste (ctrl-V) or drag image here:
+                <input id="import-paste" type="text" size="1" />
+            </p>
+            
+            <p>Asset name: <input id="import-name" type="text" value="assetName" /></p>
+
+            <p>
+            Import mode:<br/>
+            <input type="radio" id="import-single" name="import-mode" value="import-single" checked="1" />
+            <label for="import-single">Single image
+                <span id="import-single-resolution"></span>
+            </label><br/>
+            <input type="radio" id="import-tile16x16" name="import-mode" value="import-tile16x16" />
+            <label for="import-tile16x16">Tiles (16x16)</label><br/>
+            <input type="radio" id="import-anim16x16" name="import-mode" value="import-anim16x16" />
+            <label for="import-anim16x16">Animation
+                <span id="import-anim-resolution"></span>
+            </label>
+            </p>
+
+            <div id="import-preview-container">
+                <div id="import-single-preview">
+                    <img id="import-single-preview-img" src="" />
+                    <br/>
+                    <button id="import-button">Import whole image</button>
+                </div>
+
+                <div id="import-tiles-preview">
+                    <p>Click on tiles to import:</p>
+                    <div class="import-tiles-preview-img"></div>
+                </div>
+
+                <div id="import-anim-preview">
+                    <p>Click on animations to import:</p>
+                    <div class="import-tiles-preview-img"></div>
+                </div>
+            </div>
+
+            <div id="import-fallback" style="display: none">
+                <p><strong>Unable to access MakeCode page directly. Make sure it is open in the current tab.</strong></p>
+                <p>Alternatively, you can copy the text from below and paste it into MakeCode image editor:</p>
+                <textarea id="import-fallback-textbox" rows="4" cols="40">
+                </textarea>
+            </div>
+            
+            <script type="module" src="importer.js"></script>
+
+        </div>
+    </body>
+</html>
