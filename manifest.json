@@ -1,7 +1,9 @@
 {
   "name": "Image importer for MakeCode Arcade",
   "description": "Simplifies importing tilesets into MakeCode Arcade assets",
-  "version": "1.0",
+  "homepage_url": "https://github.com/PetteriAimonen/pxt-arcade-importer",
+  "icons": {"48": "icon.png"},
+  "version": "2026.12",
   "manifest_version": 3,
   "permissions": ["scripting", "sidePanel"],
   "optional_host_permissions": ["https://arcade.makecode.com/*"],
