@@ -234,7 +234,7 @@ async function importSingleTile(x0, y0)
     await importIntoEditor(tab, true, name, "tile", 16, 16, [enc]);
 }
 
-async function importAnimation(x0, y0, w, h, stepx, stepy, count)
+async function importAnimation(x0, y0, w, h, stepx, stepy, count, animIdx)
 {
     const tab = await getTabAccess();
 
@@ -244,7 +244,7 @@ async function importAnimation(x0, y0, w, h, stepx, stepy, count)
         var data = images.encodeImagePart(currentImage, x0 + stepx * i, y0 + stepy * i, w, h, getPalette());
         frames.push(data);
     }
-    const name = document.getElementById('import-name').value;
+    const name = document.getElementById('import-name').value + '-' + animIdx;
     await importIntoEditor(tab, true, name, "anim", w, h, frames);
 }
 
@@ -329,7 +329,7 @@ async function loadNewImage(url)
             let x = currentAnimationSheetInfo.cropX0;
             let y = currentAnimationSheetInfo.cropY0 + currentAnimationSheetInfo.cellHeight * i;
             importAnimation(x, y, currentAnimationSheetInfo.cropW, currentAnimationSheetInfo.cropH,
-                currentAnimationSheetInfo.cellWidth, 0, currentAnimationSheetInfo.frameCounts[i]);
+                currentAnimationSheetInfo.cellWidth, 0, currentAnimationSheetInfo.frameCounts[i], i);
         });
 
         animContainer.appendChild(img);
@@ -362,7 +362,8 @@ async function importFile(file)
     document.getElementById('import-preview-container').hidden = true;
     const fullName = file.name.split(/[/\\]/).pop() ?? "";
     const baseName = fullName.replace(/\.[^/.]+$/, "");
-    document.getElementById('import-name').value = baseName;
+    const noSpecialChars = baseName.replace(/[^a-zA-Z0-9_ -]/g, "");
+    document.getElementById('import-name').value = noSpecialChars;
     return loadNewImage(URL.createObjectURL(file));
 }
 
