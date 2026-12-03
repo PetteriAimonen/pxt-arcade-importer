@@ -58,7 +58,21 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
             }
 
             try {
-                if (createAsset)
+                if (createAsset && type == 'tile' && document.querySelector('.tile-palette'))
+                {
+                    // New tile can be created without leaving the tilemap editor
+                    await clickElement('.tile-palette .image-editor-pivot-option');
+                    await clickElement('.tile-canvas-controls .common-carousel-nav li:last-child button')
+                    await clickElement('.tile-palette .add-tile-button');
+
+                    // Set tile name
+                    var nameBox = await waitForElement('.image-editor:not(.editing-tile) .image-editor-change-name .image-editor-input');
+                    nameBox.focus();
+                    nameBox.value = name;
+                    nameBox.dispatchEvent(new Event("change", { bubbles: true }));
+                    nameBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                }
+                else if (createAsset)
                 {
                     var close = document.querySelector('.image-editor-close-button');
                     if (close)
@@ -153,7 +167,7 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
                 if (createAsset)
                 {
                     // All done
-                    await clickElement('.image-editor-confirm');
+                    await clickElement('.image-editor:not(.editing-tile) .image-editor-confirm');
                 }
             } catch (e) {
                 alert(e);
