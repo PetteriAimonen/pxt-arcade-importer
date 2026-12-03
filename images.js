@@ -254,7 +254,7 @@ function closestColor(buf, pix, palette, alpha = true) {
     let mindelta = 0;
     let idx = -1;
     for (let i = alpha ? 1 : 0; i < palette.length; ++i) {
-        let delta = scale(palette[i][0] - buf[pix + 0]) + 2 * scale(palette[i][1] - buf[pix + 1]) + scale(palette[i][2] - buf[pix + 2]);
+        let delta = scale(palette[i][0] - buf[pix + 0]) + scale(palette[i][1] - buf[pix + 1]) + scale(palette[i][2] - buf[pix + 2]);
         if (idx < 0 || delta < mindelta) {
             idx = i;
             mindelta = delta;

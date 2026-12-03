@@ -1,4 +1,5 @@
 import * as images from "./images.js";
+import * as palette from "./palette.js";
 
 // Click element in the currently open tab
 async function clickElement(elementSelector) {
@@ -182,11 +183,17 @@ async function getTabAccess()
     }
 }
 
+function getPalette()
+{
+    const paletteSelect = document.getElementById('import-palette');
+    return palette.PaletteList[paletteSelect.value].parsed.colors;
+}
+
 async function importWholeImage(createAsset)
 {
     const tab = await getTabAccess();
     const name = document.getElementById('import-name').value;
-    const enc = images.encodeImagePart(currentImage, 0, 0, currentImage.width, currentImage.height);
+    const enc = images.encodeImagePart(currentImage, 0, 0, currentImage.width, currentImage.height, getPalette());
     await importIntoEditor(tab, createAsset, name, "img", currentImage.width, currentImage.height, [enc]);
 }
 
@@ -201,7 +208,7 @@ async function importCroppedImage(createAsset)
     const w = (parseInt(croppreview.clientWidth) || 0) / 2;
     const h = (parseInt(croppreview.clientHeight) || 0) / 2;
 
-    const enc = images.encodeImagePart(currentImage, x0, y0, w, h);
+    const enc = images.encodeImagePart(currentImage, x0, y0, w, h, getPalette());
     await importIntoEditor(tab, createAsset, name, "img", w, h, [enc]);
 }
 
@@ -209,7 +216,7 @@ async function importSingleTile(x0, y0)
 {
     const tab = await getTabAccess();
     const name = document.getElementById('import-name').value + `-${x0/16}-${y0/16}`;
-    const enc = images.encodeImagePart(currentImage, x0, y0, 16, 16);
+    const enc = images.encodeImagePart(currentImage, x0, y0, 16, 16, getPalette());
     await importIntoEditor(tab, true, name, "tile", 16, 16, [enc]);
 }
 
@@ -220,7 +227,7 @@ async function importAnimation(x0, y0, w, h, stepx, stepy, count)
     var frames = []
     for (let i = 0; i < count; i++)
     {
-        var data = images.encodeImagePart(currentImage, x0 + stepx * i, y0 + stepy * i, w, h);
+        var data = images.encodeImagePart(currentImage, x0 + stepx * i, y0 + stepy * i, w, h, getPalette());
         frames.push(data);
     }
     const name = document.getElementById('import-name').value;
