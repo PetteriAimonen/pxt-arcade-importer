@@ -1,16 +1,6 @@
 import * as images from "./images.js";
 import * as palette from "./palette.js";
 
-// Click element in the currently open tab
-async function clickElement(elementSelector) {
-    const [tab] = await browser.tabs.query({
-        active: true,
-        currentWindow: true,
-    });
-
-    
-}
-
 async function importIntoEditor(tab, createAsset, name, type, width, height, frames) {
     document.getElementById('import-fallback-textbox').value = frames[0];
 
@@ -186,13 +176,21 @@ var previewFrameCounter = 0;
 async function getTabAccess()
 {
     try {
-        const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-        const originPattern = new URL(tab.url).origin + "/*";
+        const originPattern = "https://arcade.makecode.com/*";
         const can_access_tab = await browser.permissions.request({ origins: [originPattern] });
+        if (!can_access_tab) return null;
+
+        const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+        if (!tab?.url) return null;
+
+        const parsedUrl = new URL(tab.url);
+        if (!parsedUrl.origin.startsWith("https://arcade.makecode.com")) return null;
+
         return tab;
     }
-    catch
+    catch (e)
     {
+        alert(e);
         return null;
     }
 }
