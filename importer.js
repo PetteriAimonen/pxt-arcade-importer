@@ -253,6 +253,61 @@ async function importAnimation(x0, y0, w, h, stepx, stepy, count, animIdx)
     await importIntoEditor(tab, true, name, "anim", w, h, frames);
 }
 
+function updateAnimationPreview()
+{
+    if (animationTimeoutID)
+    {
+        clearTimeout(animationTimeoutID);
+    }
+
+    document.querySelectorAll('#import-anim-preview .import-tiles-preview-img').forEach(
+        element => {element.remove();
+    });
+
+    previewFrameCounter = 0;
+    const animContainer = document.getElementById('import-anim-preview');
+    var animationElements = [];
+    for (let i = 0; i < currentAnimationSheetInfo.rowCount; i++)
+    {
+        const img = document.createElement('div');
+        img.className = 'import-tiles-preview-img';
+        img.title = 'Animation row ' + i;
+        img.style.backgroundImage = "url('" + currentImageUrl + "')";
+        img.style.backgroundSize = `${currentImage.width*2}px ${currentImage.height*2}px`;
+        img.style.width = `${currentAnimationSheetInfo.cropW*2}px`;
+        img.style.height = `${currentAnimationSheetInfo.cropH*2}px`;
+
+        img.addEventListener('click', async () => {
+            img.classList.add('imported');
+            let x = currentAnimationSheetInfo.cropX0;
+            let y = currentAnimationSheetInfo.cropY0 + currentAnimationSheetInfo.cellHeight * i;
+            importAnimation(x, y, currentAnimationSheetInfo.cropW, currentAnimationSheetInfo.cropH,
+                currentAnimationSheetInfo.cellWidth, 0, currentAnimationSheetInfo.frameCounts[i], i);
+        });
+
+        animContainer.appendChild(img);
+        animationElements.push(img);
+    }
+
+    function updateAnim() {
+        for (let i = 0; i < currentAnimationSheetInfo.rowCount; i++)
+        {
+            let frameIdx = previewFrameCounter % currentAnimationSheetInfo.frameCounts[i];
+            let x = currentAnimationSheetInfo.cropX0 + currentAnimationSheetInfo.cellWidth * frameIdx;
+            let y = currentAnimationSheetInfo.cropY0 + currentAnimationSheetInfo.cellHeight * i;
+            animationElements[i].style.backgroundPosition = `-${x*2}px -${y*2}px`;
+        }
+
+        previewFrameCounter++;
+
+        animationTimeoutID = setTimeout(updateAnim, 200);
+    }
+    updateAnim();
+
+    const anim_resolution = document.getElementById('import-anim-resolution');
+    anim_resolution.innerText = "(" + currentAnimationSheetInfo.cropW + "x" + currentAnimationSheetInfo.cropH + ")";
+}
+
 async function loadNewImage(url)
 {
     currentImageUrl = url;
@@ -310,54 +365,14 @@ async function loadNewImage(url)
 
     // Animation preview
     // Each animation sheet row is imported as a separate animation
-    if (animationTimeoutID)
-    {
-        clearTimeout(animationTimeoutID);
-    }
-
-    previewFrameCounter = 0;
-    const animContainer = document.getElementById('import-anim-preview');
     currentAnimationSheetInfo = images.detectAnimationSheetSize(currentImage);
-    var animationElements = [];
-    for (let i = 0; i < currentAnimationSheetInfo.rowCount; i++)
-    {
-        const img = document.createElement('div');
-        img.className = 'import-tiles-preview-img';
-        img.title = 'Animation row ' + i;
-        img.style.backgroundImage = "url('" + currentImageUrl + "')";
-        img.style.backgroundSize = `${currentImage.width*2}px ${currentImage.height*2}px`;
-        img.style.width = `${currentAnimationSheetInfo.cropW*2}px`;
-        img.style.height = `${currentAnimationSheetInfo.cropH*2}px`;
-
-        img.addEventListener('click', async () => {
-            img.classList.add('imported');
-            let x = currentAnimationSheetInfo.cropX0;
-            let y = currentAnimationSheetInfo.cropY0 + currentAnimationSheetInfo.cellHeight * i;
-            importAnimation(x, y, currentAnimationSheetInfo.cropW, currentAnimationSheetInfo.cropH,
-                currentAnimationSheetInfo.cellWidth, 0, currentAnimationSheetInfo.frameCounts[i], i);
-        });
-
-        animContainer.appendChild(img);
-        animationElements.push(img);
-    }
-
-    function updateAnim() {
-        for (let i = 0; i < currentAnimationSheetInfo.rowCount; i++)
-        {
-            let frameIdx = previewFrameCounter % currentAnimationSheetInfo.frameCounts[i];
-            let x = currentAnimationSheetInfo.cropX0 + currentAnimationSheetInfo.cellWidth * frameIdx;
-            let y = currentAnimationSheetInfo.cropY0 + currentAnimationSheetInfo.cellHeight * i;
-            animationElements[i].style.backgroundPosition = `-${x*2}px -${y*2}px`;
-        }
-
-        previewFrameCounter++;
-        
-        animationTimeoutID = setTimeout(updateAnim, 200);
-    }
-    updateAnim();
-
-    const anim_resolution = document.getElementById('import-anim-resolution');
-    anim_resolution.innerText = "(" + currentAnimationSheetInfo.cropW + "x" + currentAnimationSheetInfo.cropH + ")";
+    document.getElementById('import-anim-cellw').value = currentAnimationSheetInfo.cellWidth;
+    document.getElementById('import-anim-cellh').value = currentAnimationSheetInfo.cellHeight;
+    document.getElementById('import-anim-cropw').value = currentAnimationSheetInfo.cropH;
+    document.getElementById('import-anim-croph').value = currentAnimationSheetInfo.cropW;
+    document.getElementById('import-anim-x0').value = currentAnimationSheetInfo.cropX0;
+    document.getElementById('import-anim-y0').value = currentAnimationSheetInfo.cropY0;
+    updateAnimationPreview();
 
     document.getElementById('import-preview-container').hidden = false;
 }
@@ -482,4 +497,35 @@ document.getElementById('paste-crop-button').addEventListener('click', async () 
 // Select copyable text when focused
 document.getElementById('import-fallback-textbox').addEventListener('click', () => {
     document.getElementById('import-fallback-textbox').select();
+});
+
+// Update animation preview when parameters are changed
+document.getElementById('import-anim-cellw').addEventListener('change', (e) => {
+    currentAnimationSheetInfo.cellWidth = parseInt(e.target.value);
+    updateAnimationPreview();
+});
+
+document.getElementById('import-anim-cellh').addEventListener('change', (e) => {
+    currentAnimationSheetInfo.cellHeight = parseInt(e.target.value);
+    updateAnimationPreview();
+});
+
+document.getElementById('import-anim-cropw').addEventListener('change', (e) => {
+    currentAnimationSheetInfo.cropW = parseInt(e.target.value);
+    updateAnimationPreview();
+});
+
+document.getElementById('import-anim-croph').addEventListener('change', (e) => {
+    currentAnimationSheetInfo.cropH = parseInt(e.target.value);
+    updateAnimationPreview();
+});
+
+document.getElementById('import-anim-x0').addEventListener('change', (e) => {
+    currentAnimationSheetInfo.cropX0 = parseInt(e.target.value);
+    updateAnimationPreview();
+});
+
+document.getElementById('import-anim-y0').addEventListener('change', (e) => {
+    currentAnimationSheetInfo.cropY0 = parseInt(e.target.value);
+    updateAnimationPreview();
 });

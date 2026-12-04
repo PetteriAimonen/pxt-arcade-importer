@@ -69,6 +69,11 @@
                 background-repeat: no-repeat;
             }
 
+            #import-anim-preview input[type=number]
+            {
+                width: 5em;
+            }
+
             .import-tiles-preview-img
             {
                 display: inline-block;
@@ -186,6 +191,23 @@
                 </div>
 
                 <div id="import-anim-preview">
+                    <table>
+                        <tr>
+                        <td>Animation cell size:</td>
+                        <td><input type="number" min="4" max="256" id="import-anim-cellw" value="16" /> x </td>
+                        <td><input type="number" min="4" max="256" id="import-anim-cellh" value="16" /></td>
+                        </tr>
+                        <tr>
+                        <td>Crop size:</td>
+                        <td><input type="number" min="4" max="256" id="import-anim-cropw" value="16" /> x </td>
+                        <td><input type="number" min="4" max="256" id="import-anim-croph" value="16" /><br /></td>
+                        </tr>
+                        <tr>
+                        <td>Crop offset:</td>
+                        <td><input type="number" min="0" max="256" id="import-anim-x0" value="0" />,</td>
+                        <td><input type="number" min="0" max="256" id="import-anim-y0" value="0" /><br/></td>
+                        </tr>
+                    </table>
                     <p>Click on animations to import:</p>
                     <div class="import-tiles-preview-img"></div>
                 </div>
