@@ -1,0 +1,36 @@
+name: Build and Release Extension
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Update manifest.json version from release tag
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG_NAME#v}"
+          jq --arg ver "$VERSION" '.version = $ver' manifest.json > manifest.tmp.json
+          mv manifest.tmp.json manifest.json
+
+      - name: Package Chrome and Firefox extensions
+        run: |
+          ./makepkg_chrome.sh
+          ./makepkg_firefox.sh
+
+      - name: Upload release zip files
+        uses: softprops/action-gh-release@v3
+        with:
+          fail_on_unmatched_files: true
+          files: |
+            pxt-arcade-importer-chrome.zip
+            pxt-arcade-importer-firefox.zip
