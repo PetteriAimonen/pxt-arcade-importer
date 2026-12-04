@@ -49,6 +49,9 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
             }
 
             try {
+                var valueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+                if (!valueSetter) valueSetter = (obj, val) => { obj.value = val; };
+
                 if (createAsset && type == 'tile' && document.querySelector('.tile-palette'))
                 {
                     // New tile can be created without leaving the tilemap editor
@@ -59,9 +62,10 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
                     // Set tile name
                     var nameBox = await waitForElement('.image-editor:not(.editing-tile) .image-editor-change-name .image-editor-input');
                     nameBox.focus();
-                    nameBox.value = name;
+                    valueSetter.call(nameBox, String(name));
                     nameBox.dispatchEvent(new Event("change", { bubbles: true }));
                     nameBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                    nameBox.dispatchEvent(new Event("blur", { bubbles: true }));
                 }
                 else if (createAsset)
                 {
@@ -101,27 +105,31 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
                         // Set image resolution
                         var widthBox = await waitForElement(".image-editor-resize .image-editor-input");
                         var heightBox = await waitForElement(".image-editor-resize .image-editor-input ~ .image-editor-input");
+
                         widthBox.focus();
-                        widthBox.value = width;
+                        valueSetter.call(widthBox, String(width));
                         widthBox.dispatchEvent(new Event("input", { bubbles: true }));
                         widthBox.dispatchEvent(new Event("change", { bubbles: true }));
                         widthBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                        widthBox.dispatchEvent(new Event("blur", { bubbles: true }));
                         await smallDelay();
 
                         heightBox.focus();
-                        heightBox.value = height;
+                        valueSetter.call(heightBox, String(height));
                         heightBox.dispatchEvent(new Event("input", { bubbles: true }));
                         heightBox.dispatchEvent(new Event("change", { bubbles: true }));
                         heightBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                        heightBox.dispatchEvent(new Event("blur", { bubbles: true }));
                         await smallDelay();
                     }
 
                     // Set asset name
                     var nameBox = await waitForElement('.image-editor-change-name .image-editor-input');
                     nameBox.focus();
-                    nameBox.value = name;
+                    valueSetter.call(nameBox, String(name));
                     nameBox.dispatchEvent(new Event("change", { bubbles: true }));
                     nameBox.dispatchEvent(new Event("focusout", { bubbles: true }));
+                    nameBox.dispatchEvent(new Event("blur", { bubbles: true }));
 
                     await smallDelay();
                 }
