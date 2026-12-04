@@ -16,6 +16,7 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
     await browser.scripting.executeScript({
         target: { tabId: tab.id },
         args: [createAsset, name, type, width, height, frames],
+        world: "MAIN",
         func: async (createAsset, name, type, width, height, frames) => {
             async function smallDelay()
             {
@@ -141,15 +142,13 @@ async function importIntoEditor(tab, createAsset, name, type, width, height, fra
                         return;
                     }
 
-                    const pastedata = new DataTransfer();
-                    pastedata.setData("text/plain", frames[i]);
-                    editorBox.dispatchEvent(
-                        new ClipboardEvent("paste", {
-                            clipboardData: pastedata,
-                            bubbles: true,
-                            cancelable: true,
-                        })
-                    );
+                    const pasteEvent = new ClipboardEvent("paste", {
+                        bubbles: true,
+                        cancelable: true,
+                        clipboardData: new DataTransfer()
+                    });
+                    pasteEvent.clipboardData.setData("text/plain", frames[i]);
+                    editorBox.dispatchEvent(pasteEvent);
 
                     await smallDelay();
                 }
